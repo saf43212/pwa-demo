@@ -5,9 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="page-type" content="service">
   <meta name="site-kind" content="other">
-  <meta name="theme-color" content="#0e1013">
+  <meta name="theme-color" content="#090a0d">
   <title>Apex Detailing — Расчёт стоимости и запись онлайн</title>
   <meta name="description" content="Интерактивный калькулятор стоимости услуг и быстрая запись в Telegram без звонков.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
@@ -15,54 +18,55 @@
 <body>
   <a class="skip-link" href="#calculator">Перейти к калькулятору</a>
 
-  <div class="demo-bar" id="demoBar" hidden>
-    <div class="wrap demo-bar__inner">
-      <span class="demo-bar__label">White-Label режим демо:</span>
-      <div class="demo-bar__actions">
-        <button type="button" class="demo-pill" data-preset="detailing">Автодетейлинг</button>
-        <button type="button" class="demo-pill" data-preset="cleaning">Химчистка мебели</button>
-      </div>
-    </div>
-  </div>
-
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="#top">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M5 18L12 5L19 18H15.2L12 11.8L8.8 18H5Z" fill="currentColor"/>
+            <circle cx="12" cy="17.5" r="2" fill="var(--accent)"/>
+          </svg>
+        </span>
         <span class="brand-text">
           <strong id="brandName">Apex Detailing</strong>
           <small id="brandLocation">Москва · Хамовники</small>
         </span>
       </a>
+
+      <div class="demo-switcher" id="demoBar" role="group" aria-label="Переключение примера ниши" hidden>
+        <button type="button" class="demo-pill" data-preset="detailing">Детейлинг</button>
+        <button type="button" class="demo-pill" data-preset="cleaning">Химчистка</button>
+      </div>
+
       <nav class="header-actions" aria-label="Основные действия">
         <button type="button" class="btn btn-ghost btn-sm" id="installBtn" hidden>Установить PWA</button>
-        <a class="btn btn-primary btn-sm" href="#calculator" id="headerCta">Калькулятор</a>
+        <a class="btn btn-primary btn-sm" href="#calculator" id="headerCta">Рассчитать</a>
       </nav>
     </div>
   </header>
 
   <main id="top">
     <section class="hero" data-enter>
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow" id="heroEyebrow">Студия детейлинга · Запись онлайн</p>
-          <h1 id="heroTitle">Расчёт полировки, керамики и химчистки за 30 секунд</h1>
-          <p class="hero-subtitle" id="heroSubtitle">
-            Выберите класс автомобиля и нужные работы — сразу увидите ориентир цены и времени в боксе, без звонков и навязывания лишнего.
-          </p>
-          <div class="hero-cta-row">
-            <a class="btn btn-primary" href="#calculator" id="heroCtaBtn">Рассчитать стоимость</a>
-            <a class="btn btn-ghost" href="#booking" id="heroDirectTg">Записаться в Telegram</a>
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1 id="heroTitle">Расчёт полировки, керамики и химчистки за 30 секунд</h1>
+            <p class="hero-subtitle" id="heroSubtitle">
+              Выберите класс автомобиля и нужные работы — сразу увидите ориентир цены и времени в боксе, без звонков и навязывания лишнего.
+            </p>
+            <div class="hero-cta-row">
+              <a class="btn btn-primary" href="#calculator" id="heroCtaBtn">Рассчитать стоимость</a>
+              <a class="btn btn-ghost" href="#booking" id="heroDirectTg">Записаться в Telegram</a>
+            </div>
+            <p class="ios-hint" id="iosInstallHint"></p>
+          </div>
+
+          <div class="hero-media">
+            <img id="heroPhoto" src="./assets/hero-detailing.svg" alt="Спортивное купе с керамическим покрытием в тёмной студии детейлинга" width="1050" height="700">
           </div>
         </div>
 
-        <aside class="hero-panel" aria-label="Ключевые условия">
-          <div class="panel-header">
-            <span class="panel-tag" id="nicheTag">Автодетейлинг и уход за авто</span>
-          </div>
-          <ul class="highlights-list" id="highlightsList"></ul>
-          <p class="ios-hint" id="iosInstallHint"></p>
-        </aside>
+        <ul class="trust-strip" id="highlightsList"></ul>
       </div>
     </section>
 
@@ -70,29 +74,39 @@
       <div class="wrap">
         <div class="section-head">
           <h2>Калькулятор стоимости</h2>
-          <p class="section-note">Предварительный расчёт формируется автоматически по текущему прайсу.</p>
+          <p class="section-note">Итоговая сумма и время обновляются мгновенно при выборе услуг.</p>
         </div>
 
         <div class="calc-layout">
           <div class="calc-controls">
             <div class="calc-block">
-              <h3 id="calcClassTitle">1. Выберите класс</h3>
+              <div class="calc-block__head">
+                <h3 id="calcClassTitle">Выберите класс автомобиля</h3>
+              </div>
               <div class="class-grid" id="classGrid" role="radiogroup" aria-label="Выбор категории"></div>
             </div>
 
             <div class="calc-block">
-              <h3 id="calcServicesTitle">2. Отметьте услуги</h3>
+              <div class="calc-block__head">
+                <h3 id="calcServicesTitle">Отметьте нужные услуги</h3>
+              </div>
               <div class="services-list" id="servicesList"></div>
             </div>
           </div>
 
           <aside class="summary-card" id="booking" aria-live="polite">
             <div class="summary-top">
-              <span class="summary-label">Ориентировочная стоимость</span>
+              <div class="summary-row-top">
+                <span class="summary-label">Ориентировочная стоимость</span>
+                <span class="summary-badge" id="selectedClassLabel">Седан / хэтчбек</span>
+              </div>
               <div class="summary-price" id="totalPrice">0 ₽</div>
               <div class="summary-meta">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
                 <span>Время работы: <strong id="totalTime">0 ч</strong></span>
-                <span>Категория: <strong id="selectedClassLabel">—</strong></span>
               </div>
               <p class="summary-warning" id="calcWarning" hidden>Отметьте хотя бы одну услугу в списке слева.</p>
             </div>
@@ -119,7 +133,7 @@
 
               <div class="consent-row">
                 <label class="checkbox-label" for="consent152">
-                  <input type="checkbox" id="consent152" name="consent152">
+                  <input type="checkbox" id="consent152" name="consent152" class="ui-check">
                   <span>
                     Даю согласие на обработку персональных данных в соответствии с
                     <a href="./privacy.html" target="_blank" rel="noopener">Политикой конфиденциальности (152-ФЗ)</a>
@@ -132,14 +146,19 @@
                 Передать расчёт в Telegram
               </button>
               <p class="form-footnote">
-                Заявка формируется локально в браузере и передаётся напрямую в чат мастера/студии в Telegram.
+                Расчёт формируется прямо в браузере и открывается в вашем Telegram для отправки.
               </p>
             </form>
 
             <div class="order-result" id="orderResult" hidden>
-              <h4>Расчёт готов к отправке</h4>
+              <div class="order-result__head">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h4>Расчёт готов к отправке</h4>
+              </div>
               <p class="order-result__desc">
-                Нажмите кнопку ниже, чтобы открыть Telegram с уже заполненным текстом заявки, или скопируйте расчёт.
+                Нажмите кнопку ниже, чтобы открыть Telegram с уже заполненной заявкой, или скопируйте текст.
               </p>
               <pre class="order-preview" id="orderPreview"></pre>
               <div class="order-result__actions">
@@ -180,6 +199,14 @@
       </div>
     </div>
   </footer>
+
+  <div class="mobile-dock" id="mobileDock">
+    <div class="mobile-dock__info">
+      <span class="mobile-dock__label">Итого</span>
+      <strong class="mobile-dock__price" id="mobileTotalPrice">0 ₽</strong>
+    </div>
+    <a class="btn btn-primary btn-sm" href="#booking">К заявке</a>
+  </div>
 
   <script src="./client-config.js"></script>
   <script src="./app.js"></script>
