@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru" data-type="service">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-type" content="service">
+  <meta name="site-kind" content="other">
+  <meta name="theme-color" content="#0e1013">
+  <title>Apex Detailing — Расчёт стоимости и запись онлайн</title>
+  <meta name="description" content="Интерактивный калькулятор стоимости услуг и быстрая запись в Telegram без звонков.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#calculator">Перейти к калькулятору</a>
+
+  <div class="demo-bar" id="demoBar" hidden>
+    <div class="wrap demo-bar__inner">
+      <span class="demo-bar__label">White-Label режим демо:</span>
+      <div class="demo-bar__actions">
+        <button type="button" class="demo-pill" data-preset="detailing">Автодетейлинг</button>
+        <button type="button" class="demo-pill" data-preset="cleaning">Химчистка мебели</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">
+          <strong id="brandName">Apex Detailing</strong>
+          <small id="brandLocation">Москва · Хамовники</small>
+        </span>
+      </a>
+      <nav class="header-actions" aria-label="Основные действия">
+        <button type="button" class="btn btn-ghost btn-sm" id="installBtn" hidden>Установить PWA</button>
+        <a class="btn btn-primary btn-sm" href="#calculator" id="headerCta">Калькулятор</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" data-enter>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow" id="heroEyebrow">Студия детейлинга · Запись онлайн</p>
+          <h1 id="heroTitle">Расчёт полировки, керамики и химчистки за 30 секунд</h1>
+          <p class="hero-subtitle" id="heroSubtitle">
+            Выберите класс автомобиля и нужные работы — сразу увидите ориентир цены и времени в боксе, без звонков и навязывания лишнего.
+          </p>
+          <div class="hero-cta-row">
+            <a class="btn btn-primary" href="#calculator" id="heroCtaBtn">Рассчитать стоимость</a>
+            <a class="btn btn-ghost" href="#booking" id="heroDirectTg">Записаться в Telegram</a>
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="Ключевые условия">
+          <div class="panel-header">
+            <span class="panel-tag" id="nicheTag">Автодетейлинг и уход за авто</span>
+          </div>
+          <ul class="highlights-list" id="highlightsList"></ul>
+          <p class="ios-hint" id="iosInstallHint"></p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="calculator">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Калькулятор стоимости</h2>
+          <p class="section-note">Предварительный расчёт формируется автоматически по текущему прайсу.</p>
+        </div>
+
+        <div class="calc-layout">
+          <div class="calc-controls">
+            <div class="calc-block">
+              <h3 id="calcClassTitle">1. Выберите класс</h3>
+              <div class="class-grid" id="classGrid" role="radiogroup" aria-label="Выбор категории"></div>
+            </div>
+
+            <div class="calc-block">
+              <h3 id="calcServicesTitle">2. Отметьте услуги</h3>
+              <div class="services-list" id="servicesList"></div>
+            </div>
+          </div>
+
+          <aside class="summary-card" id="booking" aria-live="polite">
+            <div class="summary-top">
+              <span class="summary-label">Ориентировочная стоимость</span>
+              <div class="summary-price" id="totalPrice">0 ₽</div>
+              <div class="summary-meta">
+                <span>Время работы: <strong id="totalTime">0 ч</strong></span>
+                <span>Категория: <strong id="selectedClassLabel">—</strong></span>
+              </div>
+              <p class="summary-warning" id="calcWarning" hidden>Отметьте хотя бы одну услугу в списке слева.</p>
+            </div>
+
+            <form class="booking-form" id="bookingForm" novalidate>
+              <h3>Отправить расчёт и выбрать время</h3>
+
+              <div class="field">
+                <label for="clientName">Ваше имя</label>
+                <input type="text" id="clientName" name="clientName" placeholder="Например, Алексей" autocomplete="name" required>
+                <p class="field-error" id="nameError" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="clientPhone">Телефон для связи</label>
+                <input type="tel" id="clientPhone" name="clientPhone" placeholder="+7 (999) 123-45-67" autocomplete="tel" required>
+                <p class="field-error" id="phoneError" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="clientComment">Комментарий или желаемая дата (необязательно)</label>
+                <input type="text" id="clientComment" name="clientComment" placeholder="Например, суббота после 12:00">
+              </div>
+
+              <div class="consent-row">
+                <label class="checkbox-label" for="consent152">
+                  <input type="checkbox" id="consent152" name="consent152">
+                  <span>
+                    Даю согласие на обработку персональных данных в соответствии с
+                    <a href="./privacy.html" target="_blank" rel="noopener">Политикой конфиденциальности (152-ФЗ)</a>
+                  </span>
+                </label>
+                <p class="field-error" id="consentError" hidden></p>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
+                Передать расчёт в Telegram
+              </button>
+              <p class="form-footnote">
+                Заявка формируется локально в браузере и передаётся напрямую в чат мастера/студии в Telegram.
+              </p>
+            </form>
+
+            <div class="order-result" id="orderResult" hidden>
+              <h4>Расчёт готов к отправке</h4>
+              <p class="order-result__desc">
+                Нажмите кнопку ниже, чтобы открыть Telegram с уже заполненным текстом заявки, или скопируйте расчёт.
+              </p>
+              <pre class="order-preview" id="orderPreview"></pre>
+              <div class="order-result__actions">
+                <a class="btn btn-primary btn-full" id="telegramSendLink" href="#" target="_blank" rel="noopener">
+                  Открыть в Telegram и отправить
+                </a>
+                <button type="button" class="btn btn-ghost btn-full" id="copyOrderBtn">Скопировать текст заявки</button>
+              </div>
+              <p class="copy-status" id="copyStatus" hidden>Текст заявки скопирован в буфер обмена.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Как проходит запись</h2>
+          <p class="section-note">Три понятных шага от расчёта до результата.</p>
+        </div>
+        <ol class="steps-grid" id="stepsList"></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong id="footerBrand">Apex Detailing</strong>
+        <span class="footer-sep">·</span>
+        <span id="footerLocation">Москва, Хамовники</span>
+        <span class="footer-sep">·</span>
+        <span id="footerPhone">+7 (900) 000-00-00</span>
+      </div>
+      <div class="footer-links">
+        <a href="./privacy.html">Политика конфиденциальности (152-ФЗ)</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./client-config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
