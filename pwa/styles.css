@@ -400,6 +400,10 @@ a {
   padding: 15px 16px;
   cursor: pointer;
   font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
   transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, background-color 0.16s ease;
 }
 
@@ -897,7 +901,16 @@ a {
   .header-inner {
     flex-wrap: wrap;
     padding: 10px 0;
-    min-height: 62px;
+    min-height: 58px;
+    gap: 10px;
+  }
+
+  .header-actions {
+    margin-left: auto;
+  }
+
+  .header-actions #installBtn {
+    display: none;
   }
 
   .demo-switcher {
@@ -912,7 +925,12 @@ a {
   }
 
   .hero {
-    padding: 28px 0 32px;
+    padding: 24px 0 32px;
+  }
+
+  .hero-cta-row {
+    display: grid;
+    grid-template-columns: 1fr;
   }
 
   .section {
