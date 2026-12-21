@@ -348,7 +348,7 @@
       state.lastOrderText = summaryText;
 
       document.getElementById("orderPreview").textContent = summaryText;
-      const tgUser = (state.config.telegram || "Sintixrs").replace(/^@+/, "");
+      const tgUser = (state.config.telegram || "daniilFQC").replace(/^@+/, "");
       const tgLink = `https://t.me/${encodeURIComponent(tgUser)}?text=${encodeURIComponent(summaryText)}`;
       document.getElementById("telegramSendLink").setAttribute("href", tgLink);
       document.getElementById("orderResult").hidden = false;
