@@ -19,7 +19,9 @@
     corner:
       '<svg width="40" height="20" viewBox="0 0 42 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15V6.5A2.5 2.5 0 0 1 6.5 4h22A2.5 2.5 0 0 1 31 6.5V10h6a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 11h27v5M16 4v12"/></svg>',
     mattress:
-      '<svg width="36" height="20" viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="30" height="9" rx="2.5"/><path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3h6A1.5 1.5 0 0 1 16 4.5V6M20 6V4.5A1.5 1.5 0 0 1 21.5 3h6A1.5 1.5 0 0 1 29 4.5V6M3 11.5h30M7 15v2.5M29 15v2.5"/></svg>'
+      '<svg width="36" height="20" viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="30" height="9" rx="2.5"/><path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3h6A1.5 1.5 0 0 1 16 4.5V6M20 6V4.5A1.5 1.5 0 0 1 21.5 3h6A1.5 1.5 0 0 1 29 4.5V6M3 11.5h30M7 15v2.5M29 15v2.5"/></svg>',
+    carpet:
+      '<svg width="38" height="20" viewBox="0 0 40 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="28" height="12" rx="1.5"/><rect x="10" y="7" width="20" height="6" rx="0.8"/><path d="M3 6h3M3 10h3M3 14h3M34 6h3M34 10h3M34 14h3"/></svg>'
   };
 
   function clonePreset(presetKey) {
@@ -51,6 +53,7 @@
     const theme = config.theme || {};
     const root = document.documentElement;
     root.setAttribute("data-hero-layout", config.heroLayout || "split");
+    root.setAttribute("data-preset", config.key || "detailing");
 
     const map = {
       "--bg": theme.bg,
@@ -71,10 +74,19 @@
       "--danger-soft": theme.dangerSoft,
       "--success": theme.success,
       "--success-soft": theme.successSoft,
-      "--hero-scrim": theme.heroScrim
+      "--font-display": theme.fontDisplay,
+      "--hero-subtitle": theme.heroSubtitle,
+      "--hero-title-shadow": theme.heroTitleShadow,
+      "--hero-ghost-bg": theme.heroGhostBg,
+      "--hero-scrim": theme.heroScrim,
+      "--hero-scrim-mobile": theme.heroScrimMobile,
+      "--hero-photo-pos": theme.heroPhotoPos,
+      "--hero-photo-pos-mobile": theme.heroPhotoPosMobile
     };
     Object.keys(map).forEach((cssVar) => {
-      if (map[cssVar]) root.style.setProperty(cssVar, map[cssVar]);
+      if (map[cssVar] !== undefined && map[cssVar] !== null && map[cssVar] !== "") {
+        root.style.setProperty(cssVar, map[cssVar]);
+      }
     });
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta && theme.bg) themeMeta.setAttribute("content", theme.bg);
@@ -517,7 +529,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn btn-ghost btn-sm btn-full";
-      btn.textContent = "Посчитать такой же комплекс";
+      btn.textContent = state.config.caseCtaLabel || "Посчитать такой же комплекс";
       btn.addEventListener("click", () => {
         if (item.classId) state.selectedClassId = item.classId;
         state.selectedServiceIds = new Set(item.serviceIds || []);
@@ -727,6 +739,15 @@
     syncReceipt(totals.chosenServices);
   }
 
+  function resetBeforeAfterSlider() {
+    const afterWrap = document.getElementById("baAfterWrap");
+    const handle = document.getElementById("baHandle");
+    if (!afterWrap || !handle) return;
+    afterWrap.style.clipPath = "inset(0 0 0 50%)";
+    handle.style.left = "50%";
+    handle.setAttribute("aria-valuenow", "50");
+  }
+
   function setupBeforeAfter() {
     const stage = document.getElementById("baStage");
     const afterWrap = document.getElementById("baAfterWrap");
@@ -742,6 +763,8 @@
       handle.style.left = `${pct}%`;
       handle.setAttribute("aria-valuenow", String(Math.round(pct)));
     }
+
+    stage._resetSlider = () => applyPct(50);
 
     function updateFromClientX(clientX) {
       const rect = stage.getBoundingClientRect();
@@ -812,7 +835,7 @@
 
   function setupDemoBar() {
     const demoBar = document.getElementById("demoBar");
-    if (!globalCfg.showDemoBar) {
+    if (!globalCfg.showDemoBar || urlParams.get("demo") === "0") {
       demoBar.hidden = true;
       return;
     }
@@ -827,6 +850,12 @@
         resetSelectionsFromConfig(state.config);
         applyTheme(state.config.theme ? state.config : { theme: {} });
         renderStaticCopy(state.config);
+        const baStage = document.getElementById("baStage");
+        if (baStage && typeof baStage._resetSlider === "function") {
+          baStage._resetSlider();
+        } else {
+          resetBeforeAfterSlider();
+        }
         renderClasses();
         renderPackages();
         renderServices();
@@ -930,6 +959,23 @@
       const tgUser = (state.config.telegram || "daniilFQC").replace(/^@+/, "");
       const tgLink = `https://t.me/${encodeURIComponent(tgUser)}?text=${encodeURIComponent(summaryText)}`;
       document.getElementById("telegramSendLink").setAttribute("href", tgLink);
+
+      const whatsappLink = document.getElementById("whatsappSendLink");
+      if (whatsappLink) {
+        let waDigits = String(state.config.phone || "").replace(/\D+/g, "");
+        if (waDigits.length >= 10) {
+          if (waDigits.startsWith("8") && waDigits.length === 11) {
+            waDigits = "7" + waDigits.slice(1);
+          } else if (waDigits.startsWith("9") && waDigits.length === 10) {
+            waDigits = "7" + waDigits;
+          }
+          whatsappLink.setAttribute("href", `https://wa.me/${waDigits}?text=${encodeURIComponent(summaryText)}`);
+          whatsappLink.hidden = false;
+        } else {
+          whatsappLink.hidden = true;
+        }
+      }
+
       document.getElementById("orderResult").hidden = false;
       copyBtn.textContent = defaultCopyLabel;
     });
@@ -952,16 +998,30 @@
   function setupMobileDockObserver() {
     const dock = document.getElementById("mobileDock");
     const booking = document.getElementById("booking");
-    if (!dock || !booking || !("IntersectionObserver" in window)) return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          dock.classList.toggle("is-hidden", entry.isIntersecting);
-        });
-      },
-      { threshold: 0.2 }
-    );
-    obs.observe(booking);
+    if (!dock || !booking) return;
+
+    let bookingVisible = false;
+
+    function syncDock() {
+      const shouldHide = bookingVisible || window.scrollY <= 360;
+      dock.classList.toggle("is-hidden", shouldHide);
+    }
+
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            bookingVisible = entry.isIntersecting;
+          });
+          syncDock();
+        },
+        { threshold: 0.2 }
+      );
+      obs.observe(booking);
+    }
+
+    window.addEventListener("scroll", syncDock, { passive: true });
+    syncDock();
   }
 
   function setupPwaInstall() {
