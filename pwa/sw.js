@@ -1,4 +1,4 @@
-const CACHE_NAME = "pwa-whitelabel-v1";
+const CACHE_NAME = "pwa-whitelabel-v3";
 const ASSETS = [
   "./",
   "./index.html",

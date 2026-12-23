@@ -3,11 +3,30 @@
 
   const presets = window.PWA_PRESETS || {};
   const globalCfg = window.PWA_CONFIG || { defaultPreset: "detailing", showDemoBar: true };
+  const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const CLASS_ICONS = {
+    sedan:
+      '<svg width="42" height="20" viewBox="0 0 48 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15.5h4l2-5.5c.8-2 2.4-3.5 4.6-3.5h13c2 0 3.7 1 4.9 2.6l3 3.4h6.1c1.8 0 3 1.2 3 3v0H4z"/><path d="M13 15.5h22"/><circle cx="12.5" cy="16.5" r="3" fill="var(--bg)"/><circle cx="35.5" cy="16.5" r="3" fill="var(--bg)"/></svg>',
+    crossover:
+      '<svg width="42" height="20" viewBox="0 0 48 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15.5h3.5l1.8-6.5c.7-2.2 2.3-4 4.8-4h15.5c2.2 0 3.9 1.2 5 3.1l2.5 3.4h5.4c1.6 0 2.5 1.1 2.5 2.7v1.3H4z"/><path d="M14.5 15.5h19.5"/><circle cx="12.5" cy="16.5" r="3.2" fill="var(--bg)"/><circle cx="35.5" cy="16.5" r="3.2" fill="var(--bg)"/></svg>',
+    suv:
+      '<svg width="42" height="20" viewBox="0 0 48 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5V7c0-1.7 1.3-3 3-3h24.5c2.3 0 4 1.3 5 3.3l1.7 3.7h3.3c1.4 0 2.5 1.1 2.5 2.5v2H4.5z"/><path d="M15.5 15.5h17"/><circle cx="13" cy="16.5" r="3.4" fill="var(--bg)"/><circle cx="35.5" cy="16.5" r="3.4" fill="var(--bg)"/></svg>',
+    sofa2:
+      '<svg width="36" height="20" viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10V6.5A2.5 2.5 0 0 1 8.5 4h19A2.5 2.5 0 0 1 30 6.5V10"/><path d="M3 10.5A2.5 2.5 0 0 1 5.5 8h.5a2 2 0 0 1 2 2v3h20v-3a2 2 0 0 1 2-2h.5a2.5 2.5 0 0 1 2.5 2.5V15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4.5z"/><path d="M7 16v2M29 16v2"/></svg>',
+    sofa3:
+      '<svg width="40" height="20" viewBox="0 0 42 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10V6.5A2.5 2.5 0 0 1 8.5 4h25A2.5 2.5 0 0 1 36 6.5V10"/><path d="M3 10.5A2.5 2.5 0 0 1 5.5 8h.5a2 2 0 0 1 2 2v3h26v-3a2 2 0 0 1 2-2h.5a2.5 2.5 0 0 1 2.5 2.5V15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4.5z"/><path d="M16.5 4v9M25.5 4v9M7 16v2M35 16v2"/></svg>',
+    corner:
+      '<svg width="40" height="20" viewBox="0 0 42 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15V6.5A2.5 2.5 0 0 1 6.5 4h22A2.5 2.5 0 0 1 31 6.5V10h6a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 11h27v5M16 4v12"/></svg>',
+    mattress:
+      '<svg width="36" height="20" viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="30" height="9" rx="2.5"/><path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3h6A1.5 1.5 0 0 1 16 4.5V6M20 6V4.5A1.5 1.5 0 0 1 21.5 3h6A1.5 1.5 0 0 1 29 4.5V6M3 11.5h30M7 15v2.5M29 15v2.5"/></svg>'
+  };
 
   function clonePreset(presetKey) {
-    const fallbackKey = globalCfg.defaultPreset && presets[globalCfg.defaultPreset]
-      ? globalCfg.defaultPreset
-      : Object.keys(presets)[0];
+    const fallbackKey =
+      globalCfg.defaultPreset && presets[globalCfg.defaultPreset]
+        ? globalCfg.defaultPreset
+        : Object.keys(presets)[0];
     const source = presets[presetKey] || presets[fallbackKey];
     return JSON.parse(JSON.stringify(source));
   }
@@ -28,8 +47,11 @@
     return config;
   }
 
-  function applyTheme(theme) {
+  function applyTheme(config) {
+    const theme = config.theme || {};
     const root = document.documentElement;
+    root.setAttribute("data-hero-layout", config.heroLayout || "split");
+
     const map = {
       "--bg": theme.bg,
       "--surface": theme.surface,
@@ -44,9 +66,12 @@
       "--accent-soft": theme.accentSoft,
       "--header-bg": theme.headerBg,
       "--shadow": theme.shadow,
+      "--photo-outline": theme.photoOutline,
       "--danger": theme.danger,
       "--danger-soft": theme.dangerSoft,
-      "--success": theme.success
+      "--success": theme.success,
+      "--success-soft": theme.successSoft,
+      "--hero-scrim": theme.heroScrim
     };
     Object.keys(map).forEach((cssVar) => {
       if (map[cssVar]) root.style.setProperty(cssVar, map[cssVar]);
@@ -62,7 +87,19 @@
 
   function formatHours(hours) {
     const safe = Number.isFinite(hours) && hours > 0 ? hours : 0;
-    return (Math.round(safe * 10) / 10) + " ч";
+    return Math.round(safe * 10) / 10 + " ч";
+  }
+
+  function pluralServices(n) {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${n} услуга`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${n} услуги`;
+    return `${n} услуг`;
+  }
+
+  function roundHundred(val) {
+    return Math.round(val / 100) * 100;
   }
 
   const urlParams = new URLSearchParams(window.location.search);
@@ -73,14 +110,83 @@
     config: applyQueryOverrides(clonePreset(activeKey)),
     selectedClassId: null,
     selectedServiceIds: new Set(),
-    lastOrderText: ""
+    activePackageId: null,
+    lastOrderText: "",
+    displayedTotal: 0,
+    totalAnimFrame: 0,
+    copyTimer: 0,
+    pulseTimer: 0
   };
+
+  function getMultiplier(classId) {
+    const cls = state.config.classes.find((c) => c.id === classId);
+    const mult = cls ? Number(cls.multiplier) : 1;
+    return Number.isFinite(mult) && mult > 0 ? mult : 1;
+  }
+
+  function getActiveClassLabel() {
+    const cls = state.config.classes.find((c) => c.id === state.selectedClassId);
+    return cls ? cls.label : "—";
+  }
+
+  function getServicePrice(srv, mult) {
+    const val = roundHundred(Number(srv.price) * mult);
+    return Number.isFinite(val) && val > 0 ? val : 0;
+  }
+
+  function sameSet(a, b) {
+    if (a.size !== b.length) return false;
+    return b.every((id) => a.has(id));
+  }
+
+  function findMatchingPackage(serviceIdSet) {
+    const pkgs = state.config.packages || [];
+    return pkgs.find((pkg) => sameSet(serviceIdSet, pkg.serviceIds)) || null;
+  }
+
+  function computePackageTotal(pkg, mult) {
+    let subtotal = 0;
+    pkg.serviceIds.forEach((id) => {
+      const srv = state.config.services.find((s) => s.id === id);
+      if (srv) subtotal += getServicePrice(srv, mult);
+    });
+    const discount = Number(pkg.discountPercent) || 0;
+    const total = discount > 0 ? roundHundred(subtotal * (1 - discount / 100)) : subtotal;
+    return { subtotal, total, discountPercent: discount };
+  }
+
+  function computeTotals() {
+    const mult = getMultiplier(state.selectedClassId);
+    let subtotal = 0;
+    let hours = 0;
+    const chosenServices = [];
+
+    state.config.services.forEach((srv) => {
+      if (state.selectedServiceIds.has(srv.id)) {
+        const price = getServicePrice(srv, mult);
+        const srvHours = Number(srv.hours) || 0;
+        subtotal += price;
+        hours += Number.isFinite(srvHours) && srvHours > 0 ? srvHours : 0;
+        chosenServices.push({ id: srv.id, name: srv.name, price });
+      }
+    });
+
+    const activePackage = findMatchingPackage(state.selectedServiceIds);
+    state.activePackageId = activePackage ? activePackage.id : null;
+    const discountPercent = activePackage ? Number(activePackage.discountPercent) || 0 : 0;
+    const total = discountPercent > 0 ? roundHundred(subtotal * (1 - discountPercent / 100)) : subtotal;
+    const discountAmount = Math.max(0, subtotal - total);
+
+    return { subtotal, discountAmount, discountPercent, total, hours, activePackage, chosenServices };
+  }
 
   function resetSelectionsFromConfig(config) {
     state.selectedClassId = config.classes[0] ? config.classes[0].id : null;
     state.selectedServiceIds = new Set(
       config.services.filter((s) => Boolean(s.checked)).map((s) => s.id)
     );
+    const match = findMatchingPackage(state.selectedServiceIds);
+    state.activePackageId = match ? match.id : null;
   }
 
   function renderStaticCopy(cfg) {
@@ -90,22 +196,48 @@
     document.getElementById("heroTitle").textContent = cfg.heroTitle;
     document.getElementById("heroSubtitle").textContent = cfg.heroSubtitle;
     document.getElementById("heroCtaBtn").textContent = cfg.ctaLabel;
-    document.getElementById("heroDirectTg").textContent = cfg.secondaryCta || "Записаться в Telegram";
+
+    const secBtn = document.getElementById("heroSecondaryBtn");
+    secBtn.textContent = cfg.secondaryCta || "Записаться в Telegram";
+    secBtn.setAttribute("href", cfg.secondaryHref || "#booking");
+
+    document.getElementById("calcTitle").textContent = cfg.calcTitle || "Калькулятор стоимости";
+    document.getElementById("calcSubtitle").textContent = cfg.calcSubtitle || "";
     document.getElementById("calcClassTitle").textContent = cfg.calcClassTitle;
+    document.getElementById("calcPackagesTitle").textContent = cfg.calcPackagesTitle || "Готовые комплексы";
     document.getElementById("calcServicesTitle").textContent = cfg.calcServicesTitle;
+    document.getElementById("stepsTitle").textContent = cfg.stepsTitle || "Как проходит запись";
+    document.getElementById("stepsSubtitle").textContent = cfg.stepsSubtitle || "";
+    document.getElementById("standardsTitle").textContent = cfg.standardsTitle || "Стандарты работы";
+    document.getElementById("faqTitle").textContent = cfg.faqTitle || "Частые вопросы";
+
     document.getElementById("footerBrand").textContent = cfg.brand;
     document.getElementById("footerLocation").textContent = [cfg.city, cfg.district].filter(Boolean).join(", ");
-    document.getElementById("footerPhone").textContent = cfg.phone;
+    const phoneEl = document.getElementById("footerPhone");
+    phoneEl.textContent = cfg.phone;
+    const phoneDigits = String(cfg.phone || "").replace(/\D+/g, "");
+    if (phoneDigits.length >= 10) {
+      phoneEl.setAttribute("href", `tel:+${phoneDigits}`);
+    }
 
-    const heroPhoto = document.getElementById("heroPhoto");
-    if (heroPhoto && cfg.heroImage) {
-      heroPhoto.setAttribute("src", cfg.heroImage);
-      heroPhoto.setAttribute("alt", cfg.heroAlt || cfg.brand);
+    const isStage = cfg.heroLayout === "stage";
+    const stagePhoto = document.getElementById("heroStagePhoto");
+    const splitMedia = document.getElementById("heroSplitMedia");
+    const splitPhoto = document.getElementById("heroSplitPhoto");
+
+    if (isStage && cfg.heroImage) {
+      stagePhoto.setAttribute("src", cfg.heroImage);
+      stagePhoto.setAttribute("alt", cfg.heroAlt || cfg.brand);
+      splitMedia.hidden = true;
+    } else if (cfg.heroImage) {
+      splitPhoto.setAttribute("src", cfg.heroImage);
+      splitPhoto.setAttribute("alt", cfg.heroAlt || cfg.brand);
+      splitMedia.hidden = false;
     }
 
     const highlightsList = document.getElementById("highlightsList");
     highlightsList.replaceChildren();
-    cfg.highlights.forEach((item) => {
+    (cfg.highlights || []).forEach((item) => {
       const li = document.createElement("li");
       const strong = document.createElement("strong");
       strong.textContent = item.title;
@@ -115,9 +247,28 @@
       highlightsList.appendChild(li);
     });
 
+    const baSection = document.getElementById("results");
+    const navResults = document.getElementById("navResultsLink");
+    if (cfg.beforeAfter) {
+      baSection.hidden = false;
+      if (navResults) navResults.hidden = false;
+      document.getElementById("baTitle").textContent = cfg.beforeAfter.title;
+      document.getElementById("baSubtitle").textContent = cfg.beforeAfter.subtitle;
+      document.getElementById("baBeforeImg").setAttribute("src", cfg.beforeAfter.beforeImage);
+      document.getElementById("baBeforeImg").setAttribute("alt", cfg.beforeAfter.beforeAlt || "До");
+      document.getElementById("baAfterImg").setAttribute("src", cfg.beforeAfter.afterImage);
+      document.getElementById("baAfterImg").setAttribute("alt", cfg.beforeAfter.afterAlt || "После");
+      document.getElementById("baBeforeLabel").textContent = cfg.beforeAfter.beforeLabel || "До";
+      document.getElementById("baAfterLabel").textContent = cfg.beforeAfter.afterLabel || "После";
+      document.getElementById("baCaption").textContent = cfg.beforeAfter.caption || "";
+    } else {
+      baSection.hidden = true;
+      if (navResults) navResults.hidden = true;
+    }
+
     const stepsList = document.getElementById("stepsList");
     stepsList.replaceChildren();
-    cfg.steps.forEach((stepText, idx) => {
+    (cfg.steps || []).forEach((stepText, idx) => {
       const li = document.createElement("li");
       li.className = "step-card";
       const num = document.createElement("span");
@@ -128,69 +279,140 @@
       li.append(num, p);
       stepsList.appendChild(li);
     });
+
+    const standardsList = document.getElementById("standardsList");
+    standardsList.replaceChildren();
+    (cfg.standards || []).forEach((item) => {
+      const li = document.createElement("li");
+      const strong = document.createElement("strong");
+      strong.textContent = item.title;
+      const span = document.createElement("span");
+      span.textContent = item.text;
+      li.append(strong, span);
+      standardsList.appendChild(li);
+    });
   }
 
   function renderClasses() {
-    const cfg = state.config;
     const grid = document.getElementById("classGrid");
     grid.replaceChildren();
 
-    cfg.classes.forEach((cls) => {
-      const isSelected = cls.id === state.selectedClassId;
+    state.config.classes.forEach((cls) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "class-btn" + (isSelected ? " is-selected" : "");
+      btn.className = "class-btn";
+      btn.dataset.classId = cls.id;
       btn.setAttribute("role", "radio");
-      btn.setAttribute("aria-checked", isSelected ? "true" : "false");
 
       const top = document.createElement("div");
       top.className = "class-btn__top";
 
-      const title = document.createElement("strong");
-      title.textContent = cls.label;
+      const iconWrap = document.createElement("span");
+      iconWrap.className = "class-icon";
+      iconWrap.innerHTML = CLASS_ICONS[cls.icon] || "";
 
       const radio = document.createElement("span");
       radio.className = "class-radio";
       radio.setAttribute("aria-hidden", "true");
-      top.append(title, radio);
+      top.append(iconWrap, radio);
 
-      const note = document.createElement("span");
-      note.className = "class-note";
-      note.textContent = cls.note;
-      btn.append(top, note);
+      const textWrap = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = cls.label;
+      textWrap.appendChild(title);
 
+      if (cls.examples) {
+        const examples = document.createElement("span");
+        examples.className = "class-examples";
+        examples.textContent = cls.examples;
+        textWrap.appendChild(examples);
+      }
+
+      btn.append(top, textWrap);
       btn.addEventListener("click", () => {
+        if (state.selectedClassId === cls.id) return;
         state.selectedClassId = cls.id;
-        renderClasses();
-        renderServices();
-        updateSummary();
+        syncCalculatorUI();
       });
 
       grid.appendChild(btn);
     });
   }
 
-  function getActiveMultiplier() {
-    const cls = state.config.classes.find((c) => c.id === state.selectedClassId);
-    const mult = cls ? Number(cls.multiplier) : 1;
-    return Number.isFinite(mult) && mult > 0 ? mult : 1;
-  }
+  function renderPackages() {
+    const block = document.getElementById("packagesBlock");
+    const grid = document.getElementById("packagesGrid");
+    const pkgs = state.config.packages || [];
 
-  function getActiveClassLabel() {
-    const cls = state.config.classes.find((c) => c.id === state.selectedClassId);
-    return cls ? cls.label : "—";
+    if (!pkgs.length) {
+      block.hidden = true;
+      grid.replaceChildren();
+      return;
+    }
+
+    block.hidden = false;
+    grid.replaceChildren();
+
+    pkgs.forEach((pkg) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "package-btn";
+      btn.dataset.packageId = pkg.id;
+
+      const head = document.createElement("div");
+      const top = document.createElement("div");
+      top.className = "package-top";
+
+      const title = document.createElement("strong");
+      title.textContent = pkg.name;
+      top.appendChild(title);
+
+      if (pkg.badge) {
+        const badge = document.createElement("span");
+        badge.className = "package-badge";
+        badge.textContent = pkg.badge;
+        top.appendChild(badge);
+      }
+
+      const desc = document.createElement("span");
+      desc.className = "package-desc";
+      desc.textContent = pkg.desc;
+      head.append(top, desc);
+
+      const foot = document.createElement("div");
+      foot.className = "package-foot";
+
+      const price = document.createElement("span");
+      price.className = "package-price";
+      price.dataset.packagePrice = pkg.id;
+
+      const disc = document.createElement("span");
+      disc.className = "package-discount";
+      if (pkg.discountPercent > 0) {
+        disc.textContent = `−${pkg.discountPercent}%`;
+      }
+
+      foot.append(price, disc);
+      btn.append(head, foot);
+
+      btn.addEventListener("click", () => {
+        state.selectedServiceIds = new Set(pkg.serviceIds);
+        state.activePackageId = pkg.id;
+        syncCalculatorUI();
+      });
+
+      grid.appendChild(btn);
+    });
   }
 
   function renderServices() {
-    const cfg = state.config;
     const list = document.getElementById("servicesList");
-    const mult = getActiveMultiplier();
     list.replaceChildren();
 
-    cfg.services.forEach((srv) => {
-      const isChecked = state.selectedServiceIds.has(srv.id);
+    state.config.services.forEach((srv) => {
       const label = document.createElement("label");
-      label.className = "service-item" + (isChecked ? " is-checked" : "");
+      label.className = "service-item";
+      label.dataset.serviceId = srv.id;
 
       const left = document.createElement("div");
       left.className = "service-left";
@@ -198,15 +420,14 @@
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.className = "ui-check";
-      checkbox.checked = isChecked;
+      checkbox.dataset.serviceCheck = srv.id;
       checkbox.addEventListener("change", () => {
         if (checkbox.checked) {
           state.selectedServiceIds.add(srv.id);
         } else {
           state.selectedServiceIds.delete(srv.id);
         }
-        renderServices();
-        updateSummary();
+        syncCalculatorUI();
       });
 
       const info = document.createElement("div");
@@ -219,43 +440,374 @@
       info.append(title, desc);
       left.append(checkbox, info);
 
+      const right = document.createElement("div");
+      right.className = "service-right";
       const priceEl = document.createElement("span");
       priceEl.className = "service-price";
-      const computedPrice = Math.round((Number(srv.price) * mult) / 100) * 100;
-      priceEl.textContent = formatRub(computedPrice);
+      priceEl.dataset.servicePrice = srv.id;
+      const hoursEl = document.createElement("span");
+      hoursEl.className = "service-hours";
+      hoursEl.textContent = formatHours(srv.hours);
+      right.append(priceEl, hoursEl);
 
-      label.append(left, priceEl);
+      label.append(left, right);
       list.appendChild(label);
     });
   }
 
-  function computeTotals() {
-    const mult = getActiveMultiplier();
-    let total = 0;
-    let hours = 0;
-    const chosenServices = [];
+  function renderCases() {
+    const section = document.getElementById("cases");
+    const navLink = document.getElementById("navCasesLink");
+    const grid = document.getElementById("casesGrid");
+    const cases = state.config.cases || [];
 
-    state.config.services.forEach((srv) => {
-      if (state.selectedServiceIds.has(srv.id)) {
-        const srvPrice = Math.round((Number(srv.price) * mult) / 100) * 100;
-        const srvHours = Number(srv.hours) || 0;
-        total += Number.isFinite(srvPrice) && srvPrice > 0 ? srvPrice : 0;
-        hours += Number.isFinite(srvHours) && srvHours > 0 ? srvHours : 0;
-        chosenServices.push({ name: srv.name, price: srvPrice });
+    if (!cases.length) {
+      section.hidden = true;
+      if (navLink) navLink.hidden = true;
+      grid.replaceChildren();
+      return;
+    }
+
+    section.hidden = false;
+    if (navLink) navLink.hidden = false;
+    document.getElementById("casesTitle").textContent = state.config.casesTitle || "Примеры работ";
+    document.getElementById("casesSubtitle").textContent = state.config.casesSubtitle || "";
+    grid.replaceChildren();
+
+    cases.forEach((item) => {
+      const article = document.createElement("article");
+      article.className = "case-card";
+
+      const media = document.createElement("div");
+      media.className = "case-media";
+      const img = document.createElement("img");
+      img.src = item.image;
+      img.alt = item.alt || item.title;
+      img.width = 640;
+      img.height = 400;
+      img.loading = "lazy";
+      media.appendChild(img);
+
+      const body = document.createElement("div");
+      body.className = "case-body";
+
+      const head = document.createElement("div");
+      head.className = "case-head";
+      const h3 = document.createElement("h3");
+      h3.textContent = item.title;
+      const tag = document.createElement("span");
+      tag.className = "case-tag";
+      tag.textContent = item.tag || "";
+      head.append(h3, tag);
+
+      const work = document.createElement("p");
+      work.className = "case-work";
+      work.textContent = item.work;
+
+      const meta = document.createElement("div");
+      meta.className = "case-meta";
+      const price = document.createElement("span");
+      price.className = "case-price";
+      price.textContent = formatRub(item.price);
+      const dur = document.createElement("span");
+      dur.className = "case-duration";
+      dur.textContent = item.duration;
+      meta.append(price, dur);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-ghost btn-sm btn-full";
+      btn.textContent = "Посчитать такой же комплекс";
+      btn.addEventListener("click", () => {
+        if (item.classId) state.selectedClassId = item.classId;
+        state.selectedServiceIds = new Set(item.serviceIds || []);
+        syncCalculatorUI();
+
+        const calcEl = document.getElementById("calculator");
+        if (calcEl) {
+          calcEl.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+        }
+
+        const card = document.getElementById("booking");
+        if (card) {
+          card.classList.remove("is-pulsing");
+          void card.offsetWidth;
+          card.classList.add("is-pulsing");
+          clearTimeout(state.pulseTimer);
+          state.pulseTimer = setTimeout(() => card.classList.remove("is-pulsing"), 1400);
+        }
+      });
+
+      body.append(head, work, meta, btn);
+      article.append(media, body);
+      grid.appendChild(article);
+    });
+  }
+
+  function renderFaq() {
+    const list = document.getElementById("faqList");
+    list.replaceChildren();
+
+    (state.config.faq || []).forEach((item, idx) => {
+      const wrap = document.createElement("div");
+      wrap.className = "faq-item" + (idx === 0 ? " is-open" : "");
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "faq-trigger";
+      btn.setAttribute("aria-expanded", idx === 0 ? "true" : "false");
+      const panelId = `faq-panel-${idx}`;
+      btn.setAttribute("aria-controls", panelId);
+
+      const qSpan = document.createElement("span");
+      qSpan.textContent = item.q;
+
+      const iconWrap = document.createElement("span");
+      iconWrap.className = "faq-icon";
+      iconWrap.setAttribute("aria-hidden", "true");
+      iconWrap.innerHTML =
+        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+
+      btn.append(qSpan, iconWrap);
+
+      const panel = document.createElement("div");
+      panel.className = "faq-panel";
+      panel.id = panelId;
+
+      const inner = document.createElement("div");
+      inner.className = "faq-panel-inner";
+      const p = document.createElement("p");
+      p.textContent = item.a;
+      inner.appendChild(p);
+      panel.appendChild(inner);
+
+      btn.addEventListener("click", () => {
+        const isOpen = wrap.classList.toggle("is-open");
+        btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      });
+
+      wrap.append(btn, panel);
+      list.appendChild(wrap);
+    });
+  }
+
+  function animateTotalPrice(targetValue, immediate) {
+    const el = document.getElementById("totalPrice");
+    if (!el) return;
+    cancelAnimationFrame(state.totalAnimFrame);
+
+    if (immediate || prefersReducedMotion || state.displayedTotal === targetValue) {
+      state.displayedTotal = targetValue;
+      el.textContent = formatRub(targetValue);
+      return;
+    }
+
+    const startValue = state.displayedTotal;
+    const delta = targetValue - startValue;
+    const duration = 220;
+    const startTime = performance.now();
+
+    function tick(now) {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = startValue + delta * eased;
+      state.displayedTotal = progress < 1 ? current : targetValue;
+      el.textContent = formatRub(progress < 1 ? Math.round(current / 100) * 100 : targetValue);
+      if (progress < 1) {
+        state.totalAnimFrame = requestAnimationFrame(tick);
+      }
+    }
+
+    state.totalAnimFrame = requestAnimationFrame(tick);
+  }
+
+  function syncReceipt(chosenServices) {
+    const wrap = document.getElementById("receiptWrap");
+    const list = document.getElementById("selectedSummaryList");
+
+    if (!chosenServices.length) {
+      wrap.hidden = true;
+      list.replaceChildren();
+      return;
+    }
+
+    wrap.hidden = false;
+    list.replaceChildren();
+
+    chosenServices.forEach((item) => {
+      const li = document.createElement("li");
+      li.className = "receipt-item";
+
+      const name = document.createElement("span");
+      name.className = "receipt-name";
+      name.textContent = item.name;
+
+      const end = document.createElement("span");
+      end.className = "receipt-end";
+
+      const price = document.createElement("span");
+      price.className = "receipt-price";
+      price.textContent = formatRub(item.price);
+
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "receipt-remove";
+      rm.setAttribute("aria-label", `Убрать «${item.name}»`);
+      rm.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+      rm.addEventListener("click", () => {
+        state.selectedServiceIds.delete(item.id);
+        syncCalculatorUI();
+      });
+
+      end.append(price, rm);
+      li.append(name, end);
+      list.appendChild(li);
+    });
+  }
+
+  function syncCalculatorUI(immediatePrice) {
+    const mult = getMultiplier(state.selectedClassId);
+    const totals = computeTotals();
+
+    // Classes
+    document.querySelectorAll(".class-btn").forEach((btn) => {
+      const isSelected = btn.dataset.classId === state.selectedClassId;
+      btn.classList.toggle("is-selected", isSelected);
+      btn.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+
+    // Packages
+    (state.config.packages || []).forEach((pkg) => {
+      const btn = document.querySelector(`.package-btn[data-package-id="${pkg.id}"]`);
+      if (btn) {
+        const isSelected = state.activePackageId === pkg.id;
+        btn.classList.toggle("is-selected", isSelected);
+        btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+      }
+      const priceEl = document.querySelector(`[data-package-price="${pkg.id}"]`);
+      if (priceEl) {
+        const pkgCalc = computePackageTotal(pkg, mult);
+        priceEl.textContent = formatRub(pkgCalc.total);
       }
     });
 
-    return { total, hours, chosenServices };
+    // Services (non-destructive: keeps focus and checkbox transitions intact)
+    state.config.services.forEach((srv) => {
+      const isChecked = state.selectedServiceIds.has(srv.id);
+      const row = document.querySelector(`.service-item[data-service-id="${srv.id}"]`);
+      if (row) row.classList.toggle("is-checked", isChecked);
+      const check = document.querySelector(`[data-service-check="${srv.id}"]`);
+      if (check && check.checked !== isChecked) check.checked = isChecked;
+      const priceEl = document.querySelector(`[data-service-price="${srv.id}"]`);
+      if (priceEl) priceEl.textContent = formatRub(getServicePrice(srv, mult));
+    });
+
+    // Summary
+    animateTotalPrice(totals.total, Boolean(immediatePrice));
+    document.getElementById("mobileTotalPrice").textContent = formatRub(totals.total);
+    document.getElementById("mobileDockCount").textContent = pluralServices(totals.chosenServices.length);
+    document.getElementById("totalTime").textContent = formatHours(totals.hours);
+    document.getElementById("selectedClassLabel").textContent = getActiveClassLabel();
+    document.getElementById("calcWarning").hidden = totals.chosenServices.length > 0;
+
+    const discountBadge = document.getElementById("discountBadge");
+    const subtotalRow = document.getElementById("subtotalRow");
+    if (totals.activePackage && totals.discountAmount > 0) {
+      discountBadge.hidden = false;
+      discountBadge.textContent = `Комплекс −${totals.discountPercent}%`;
+      subtotalRow.hidden = false;
+      document.getElementById("subtotalPrice").textContent = formatRub(totals.subtotal);
+      document.getElementById("savingAmount").textContent = `экономия ${formatRub(totals.discountAmount)}`;
+    } else {
+      discountBadge.hidden = true;
+      subtotalRow.hidden = true;
+    }
+
+    syncReceipt(totals.chosenServices);
   }
 
-  function updateSummary() {
-    const { total, hours, chosenServices } = computeTotals();
-    const formatted = formatRub(total);
-    document.getElementById("totalPrice").textContent = formatted;
-    document.getElementById("mobileTotalPrice").textContent = formatted;
-    document.getElementById("totalTime").textContent = formatHours(hours);
-    document.getElementById("selectedClassLabel").textContent = getActiveClassLabel();
-    document.getElementById("calcWarning").hidden = chosenServices.length > 0;
+  function setupBeforeAfter() {
+    const stage = document.getElementById("baStage");
+    const afterWrap = document.getElementById("baAfterWrap");
+    const handle = document.getElementById("baHandle");
+    if (!stage || !afterWrap || !handle) return;
+
+    let pct = 50;
+    let dragging = false;
+
+    function applyPct(value) {
+      pct = Math.max(0, Math.min(100, value));
+      afterWrap.style.clipPath = `inset(0 0 0 ${pct}%)`;
+      handle.style.left = `${pct}%`;
+      handle.setAttribute("aria-valuenow", String(Math.round(pct)));
+    }
+
+    function updateFromClientX(clientX) {
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width) return;
+      applyPct(((clientX - rect.left) / rect.width) * 100);
+    }
+
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      dragging = true;
+      stage.dataset.dragging = "true";
+      stage.setPointerCapture(e.pointerId);
+      updateFromClientX(e.clientX);
+    });
+
+    stage.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      updateFromClientX(e.clientX);
+    });
+
+    function stopDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      stage.dataset.dragging = "false";
+      if (stage.hasPointerCapture(e.pointerId)) {
+        stage.releasePointerCapture(e.pointerId);
+      }
+    }
+
+    stage.addEventListener("pointerup", stopDrag);
+    stage.addEventListener("pointercancel", stopDrag);
+
+    handle.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        applyPct(pct - 5);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        applyPct(pct + 5);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        applyPct(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        applyPct(100);
+      }
+    });
+
+    applyPct(50);
+  }
+
+  function formatRuPhoneMask(raw) {
+    let digits = String(raw || "").replace(/\D+/g, "");
+    if (!digits) return "";
+    if (digits.startsWith("8")) digits = "7" + digits.slice(1);
+    if (digits.startsWith("9") && digits.length <= 10) digits = "7" + digits;
+    if (!digits.startsWith("7")) digits = "7" + digits;
+    digits = digits.slice(0, 11);
+
+    let out = "+7";
+    if (digits.length > 1) out += " (" + digits.slice(1, 4);
+    if (digits.length >= 4) out += ")";
+    if (digits.length > 4) out += " " + digits.slice(4, 7);
+    if (digits.length > 7) out += "-" + digits.slice(7, 9);
+    if (digits.length > 9) out += "-" + digits.slice(9, 11);
+    return out;
   }
 
   function setupDemoBar() {
@@ -269,14 +821,18 @@
     buttons.forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.preset === activeKey);
       btn.addEventListener("click", () => {
+        if (btn.dataset.preset === activeKey) return;
         activeKey = btn.dataset.preset;
         state.config = clonePreset(activeKey);
         resetSelectionsFromConfig(state.config);
-        applyTheme(state.config.theme);
+        applyTheme(state.config.theme ? state.config : { theme: {} });
         renderStaticCopy(state.config);
         renderClasses();
+        renderPackages();
         renderServices();
-        updateSummary();
+        renderCases();
+        renderFaq();
+        syncCalculatorUI(true);
         document.getElementById("orderResult").hidden = true;
         buttons.forEach((b) => b.classList.toggle("is-active", b.dataset.preset === activeKey));
       });
@@ -292,19 +848,36 @@
 
   function setupForm() {
     const form = document.getElementById("bookingForm");
+    const phoneInput = document.getElementById("clientPhone");
     const copyBtn = document.getElementById("copyOrderBtn");
-    const copyStatus = document.getElementById("copyStatus");
+    const defaultCopyLabel = copyBtn.textContent;
+
+    phoneInput.addEventListener("input", () => {
+      const val = phoneInput.value;
+      if (!val.trim()) return;
+      phoneInput.value = formatRuPhoneMask(val);
+    });
+
+    phoneInput.addEventListener("focus", () => {
+      if (!phoneInput.value) phoneInput.value = "+7 (";
+    });
+
+    phoneInput.addEventListener("blur", () => {
+      if (phoneInput.value === "+7 (" || phoneInput.value === "+7") {
+        phoneInput.value = "";
+      }
+    });
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const nameVal = document.getElementById("clientName").value.trim();
-      const phoneVal = document.getElementById("clientPhone").value.trim();
+      const phoneVal = phoneInput.value.trim();
       const commentVal = document.getElementById("clientComment").value.trim();
       const consentChecked = document.getElementById("consent152").checked;
-      const { total, hours, chosenServices } = computeTotals();
+      const totals = computeTotals();
 
       let hasError = false;
-      if (chosenServices.length === 0) {
+      if (totals.chosenServices.length === 0) {
         document.getElementById("calcWarning").hidden = false;
         hasError = true;
       }
@@ -316,8 +889,8 @@
       }
 
       const phoneDigits = phoneVal.replace(/\D+/g, "");
-      if (phoneDigits.length < 10) {
-        showFieldError("phoneError", "Введите корректный номер телефона (минимум 10 цифр).");
+      if (phoneDigits.length < 11) {
+        showFieldError("phoneError", "Введите полный номер телефона: +7 (999) 123-45-67.");
         hasError = true;
       } else {
         showFieldError("phoneError", "");
@@ -336,11 +909,17 @@
         `Заявка с калькулятора «${state.config.brand}» (${state.config.city})`,
         `Имя: ${nameVal}`,
         `Телефон: ${phoneVal}`,
-        `Категория: ${getActiveClassLabel()}`,
-        "Выбранные услуги:",
-        ...chosenServices.map((s) => `— ${s.name}: ${formatRub(s.price)}`),
-        `Ориентир по стоимости: ${formatRub(total)} (≈ ${formatHours(hours)})`
+        `Категория: ${getActiveClassLabel()}`
       ];
+      if (totals.activePackage) {
+        lines.push(`Пакет: ${totals.activePackage.name} (−${totals.discountPercent}%)`);
+      }
+      lines.push("Выбранные услуги:");
+      totals.chosenServices.forEach((s) => lines.push(`— ${s.name}: ${formatRub(s.price)}`));
+      if (totals.discountAmount > 0) {
+        lines.push(`Скидка комплексом: −${formatRub(totals.discountAmount)}`);
+      }
+      lines.push(`Ориентир по стоимости: ${formatRub(totals.total)} (≈ ${formatHours(totals.hours)})`);
       if (commentVal) lines.push(`Комментарий: ${commentVal}`);
       lines.push("Согласие на обработку ПДн (152-ФЗ): получено");
 
@@ -348,22 +927,25 @@
       state.lastOrderText = summaryText;
 
       document.getElementById("orderPreview").textContent = summaryText;
-      const tgUser = (state.config.telegram || "Sintixrs").replace(/^@+/, "");
+      const tgUser = (state.config.telegram || "daniilFQC").replace(/^@+/, "");
       const tgLink = `https://t.me/${encodeURIComponent(tgUser)}?text=${encodeURIComponent(summaryText)}`;
       document.getElementById("telegramSendLink").setAttribute("href", tgLink);
       document.getElementById("orderResult").hidden = false;
-      copyStatus.hidden = true;
+      copyBtn.textContent = defaultCopyLabel;
     });
 
     copyBtn.addEventListener("click", async () => {
       if (!state.lastOrderText) return;
+      clearTimeout(state.copyTimer);
       try {
         await navigator.clipboard.writeText(state.lastOrderText);
-        copyStatus.hidden = false;
+        copyBtn.textContent = "Скопировано";
       } catch (_err) {
-        copyStatus.textContent = "Скопируйте текст из блока выше вручную.";
-        copyStatus.hidden = false;
+        copyBtn.textContent = "Скопируйте текст выше";
       }
+      state.copyTimer = setTimeout(() => {
+        copyBtn.textContent = defaultCopyLabel;
+      }, 2400);
     });
   }
 
@@ -377,7 +959,7 @@
           dock.classList.toggle("is-hidden", entry.isIntersecting);
         });
       },
-      { threshold: 0.25 }
+      { threshold: 0.2 }
     );
     obs.observe(booking);
   }
@@ -394,16 +976,16 @@
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
     if (isIos && !isStandalone) {
-      iosHint.textContent = "На iPhone: нажмите «Поделиться» в Safari → «На экран Домой».";
+      iosHint.textContent = "На iPhone: «Поделиться» в Safari → «На экран Домой».";
     } else {
-      iosHint.textContent = "Устанавливается на телефон прямо из браузера — без App Store и Google Play.";
+      iosHint.textContent = "Работает как приложение на телефоне — без App Store и Google Play.";
     }
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
       installBtn.hidden = false;
-      installBtn.textContent = state.config.installHint || "Установить PWA";
+      installBtn.textContent = state.config.installHint || "На экран";
     });
 
     installBtn.addEventListener("click", async () => {
@@ -416,11 +998,15 @@
   }
 
   resetSelectionsFromConfig(state.config);
-  applyTheme(state.config.theme);
+  applyTheme(state.config);
   renderStaticCopy(state.config);
   renderClasses();
+  renderPackages();
   renderServices();
-  updateSummary();
+  renderCases();
+  renderFaq();
+  syncCalculatorUI(true);
+  setupBeforeAfter();
   setupDemoBar();
   setupForm();
   setupMobileDockObserver();

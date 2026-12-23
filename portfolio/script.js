@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const MY_TELEGRAM_USERNAME = "Sintixrs";
+  const MY_TELEGRAM_USERNAME = "daniilFQC";
 
   const form = document.getElementById("portfolioForm");
   if (!form) return;

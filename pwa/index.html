@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="ru" data-type="service">
+<html lang="ru" data-type="service" data-hero-layout="stage">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="page-type" content="service">
   <meta name="site-kind" content="other">
-  <meta name="theme-color" content="#090a0d">
-  <title>Apex Detailing — Расчёт стоимости и запись онлайн</title>
-  <meta name="description" content="Интерактивный калькулятор стоимости услуг и быстрая запись в Telegram без звонков.">
+  <meta name="theme-color" content="#08090c">
+  <title>Apex Detailing — Студийный детейлинг и онлайн-расчёт</title>
+  <meta name="description" content="Студийный детейлинг кузова и салона: полировка, керамика, бронеплёнка и химчистка. Интерактивный расчёт цены и запись в Telegram.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
@@ -18,7 +18,7 @@
 <body>
   <a class="skip-link" href="#calculator">Перейти к калькулятору</a>
 
-  <header class="site-header">
+  <header class="site-header" id="siteHeader">
     <div class="wrap header-inner">
       <a class="brand" href="#top">
         <span class="brand-mark" aria-hidden="true">
@@ -33,36 +33,48 @@
         </span>
       </a>
 
+      <nav class="site-nav" aria-label="Навигация по разделам">
+        <a href="#results" id="navResultsLink">До и после</a>
+        <a href="#calculator">Калькулятор</a>
+        <a href="#cases" id="navCasesLink">Кейсы</a>
+        <a href="#faq">Вопросы</a>
+      </nav>
+
       <div class="demo-switcher" id="demoBar" role="group" aria-label="Переключение примера ниши" hidden>
         <button type="button" class="demo-pill" data-preset="detailing">Детейлинг</button>
         <button type="button" class="demo-pill" data-preset="cleaning">Химчистка</button>
       </div>
 
-      <nav class="header-actions" aria-label="Основные действия">
-        <button type="button" class="btn btn-ghost btn-sm" id="installBtn" hidden>Установить PWA</button>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="installBtn" hidden>На экран</button>
         <a class="btn btn-primary btn-sm" href="#calculator" id="headerCta">Рассчитать</a>
-      </nav>
+      </div>
     </div>
   </header>
 
   <main id="top">
-    <section class="hero" data-enter>
-      <div class="wrap">
+    <section class="hero" id="heroSection">
+      <div class="hero-stage-media" id="heroStageMedia" aria-hidden="true">
+        <img id="heroStagePhoto" src="./assets/hero-detailing-studio.jpg" alt="" width="1600" height="900" decoding="async" fetchpriority="high">
+        <div class="hero-scrim"></div>
+      </div>
+
+      <div class="wrap hero-inner">
         <div class="hero-grid">
           <div class="hero-copy">
-            <h1 id="heroTitle">Расчёт полировки, керамики и химчистки за 30 секунд</h1>
+            <h1 id="heroTitle">Студийный детейлинг кузова и салона с прозрачной сметой</h1>
             <p class="hero-subtitle" id="heroSubtitle">
-              Выберите класс автомобиля и нужные работы — сразу увидите ориентир цены и времени в боксе, без звонков и навязывания лишнего.
+              Двухэтапная полировка, керамика, бронеплёнка и бережная химчистка кожи. Узнайте ориентир цены и времени в боксе за 30 секунд — без звонков и навязывания.
             </p>
             <div class="hero-cta-row">
-              <a class="btn btn-primary" href="#calculator" id="heroCtaBtn">Рассчитать стоимость</a>
-              <a class="btn btn-ghost" href="#booking" id="heroDirectTg">Записаться в Telegram</a>
+              <a class="btn btn-primary" href="#calculator" id="heroCtaBtn">Рассчитать комплекс</a>
+              <a class="btn btn-ghost" href="#results" id="heroSecondaryBtn">До и после</a>
             </div>
             <p class="ios-hint" id="iosInstallHint"></p>
           </div>
 
-          <div class="hero-media">
-            <img id="heroPhoto" src="./assets/hero-detailing.svg" alt="Спортивное купе с керамическим покрытием в тёмной студии детейлинга" width="1050" height="700">
+          <div class="hero-split-media" id="heroSplitMedia" hidden>
+            <img id="heroSplitPhoto" src="./assets/hero-cleaning.svg" alt="Чистый светлый льняной диван в скандинавской гостиной после химчистки" width="1050" height="700">
           </div>
         </div>
 
@@ -70,25 +82,73 @@
       </div>
     </section>
 
-    <section class="section" id="calculator">
+    <section class="section" id="results">
       <div class="wrap">
         <div class="section-head">
-          <h2>Калькулятор стоимости</h2>
-          <p class="section-note">Итоговая сумма и время обновляются мгновенно при выборе услуг.</p>
+          <h2 id="baTitle">Результат виден под инспекционным светом</h2>
+          <p class="section-note" id="baSubtitle">Потяните ползунок, чтобы сравнить глубину чёрного лака до и после двухэтапной полировки с керамикой.</p>
+        </div>
+
+        <figure class="ba-figure">
+          <div class="ba-stage" id="baStage" data-dragging="false">
+            <img class="ba-img ba-img--before" id="baBeforeImg" src="./assets/before-paint.jpg" alt="Капот чёрного автомобиля с паутинкой и микроцарапинами до полировки" width="1280" height="800" draggable="false">
+            <div class="ba-after-wrap" id="baAfterWrap">
+              <img class="ba-img ba-img--after" id="baAfterImg" src="./assets/after-paint.jpg" alt="Тот же капот после двухэтапной полировки и нанесения керамического покрытия" width="1280" height="800" draggable="false">
+            </div>
+
+            <span class="ba-label ba-label--before" id="baBeforeLabel">До полировки</span>
+            <span class="ba-label ba-label--after" id="baAfterLabel">После · 2 слоя керамики</span>
+
+            <div
+              class="ba-handle"
+              id="baHandle"
+              role="slider"
+              tabindex="0"
+              aria-label="Сравнение состояния лакокрасочного покрытия до и после"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="50"
+            >
+              <span class="ba-knob" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18l-6-6 6-6"/>
+                  <path d="M15 6l6 6-6 6"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+          <figcaption class="ba-caption" id="baCaption"></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="calculator">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="calcTitle">Калькулятор комплекса</h2>
+          <p class="section-note" id="calcSubtitle">Выберите класс авто, готовый пакет или отдельные работы — смета и время пересчитываются сразу.</p>
         </div>
 
         <div class="calc-layout">
           <div class="calc-controls">
             <div class="calc-block">
               <div class="calc-block__head">
-                <h3 id="calcClassTitle">Выберите класс автомобиля</h3>
+                <h3 id="calcClassTitle">Класс автомобиля</h3>
               </div>
               <div class="class-grid" id="classGrid" role="radiogroup" aria-label="Выбор категории"></div>
             </div>
 
+            <div class="calc-block" id="packagesBlock">
+              <div class="calc-block__head">
+                <h3 id="calcPackagesTitle">Готовые комплексы</h3>
+                <span class="calc-block__hint">Скидка при выборе пакета</span>
+              </div>
+              <div class="packages-grid" id="packagesGrid"></div>
+            </div>
+
             <div class="calc-block">
               <div class="calc-block__head">
-                <h3 id="calcServicesTitle">Отметьте нужные услуги</h3>
+                <h3 id="calcServicesTitle">Отдельные услуги</h3>
               </div>
               <div class="services-list" id="servicesList"></div>
             </div>
@@ -97,38 +157,53 @@
           <aside class="summary-card" id="booking" aria-live="polite">
             <div class="summary-top">
               <div class="summary-row-top">
-                <span class="summary-label">Ориентировочная стоимость</span>
+                <span class="summary-label">Ориентировочная смета</span>
                 <span class="summary-badge" id="selectedClassLabel">Седан / хэтчбек</span>
               </div>
-              <div class="summary-price" id="totalPrice">0 ₽</div>
+
+              <div class="summary-price-row">
+                <div class="summary-price" id="totalPrice">0 ₽</div>
+                <span class="discount-pill" id="discountBadge" hidden></span>
+              </div>
+
+              <div class="summary-subtotal-row" id="subtotalRow" hidden>
+                <span class="summary-subtotal" id="subtotalPrice">0 ₽</span>
+                <span class="summary-saving" id="savingAmount"></span>
+              </div>
+
               <div class="summary-meta">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                   <circle cx="12" cy="12" r="9"/>
                   <path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
-                <span>Время работы: <strong id="totalTime">0 ч</strong></span>
+                <span>Время в работе: <strong id="totalTime">0 ч</strong></span>
               </div>
-              <p class="summary-warning" id="calcWarning" hidden>Отметьте хотя бы одну услугу в списке слева.</p>
+
+              <div class="receipt-wrap" id="receiptWrap">
+                <ul class="receipt-list" id="selectedSummaryList" aria-label="Выбранные услуги"></ul>
+              </div>
+
+              <p class="summary-warning" id="calcWarning" hidden>Отметьте хотя бы одну услугу или выберите готовый комплекс.</p>
             </div>
 
             <form class="booking-form" id="bookingForm" novalidate>
-              <h3>Отправить расчёт и выбрать время</h3>
+              <h3>Закрепить расчёт и выбрать время</h3>
 
               <div class="field">
                 <label for="clientName">Ваше имя</label>
-                <input type="text" id="clientName" name="clientName" placeholder="Например, Алексей" autocomplete="name" required>
+                <input type="text" id="clientName" name="clientName" placeholder="Например, Алексей" autocomplete="name" enterkeyhint="next" required>
                 <p class="field-error" id="nameError" hidden></p>
               </div>
 
               <div class="field">
                 <label for="clientPhone">Телефон для связи</label>
-                <input type="tel" id="clientPhone" name="clientPhone" placeholder="+7 (999) 123-45-67" autocomplete="tel" required>
+                <input type="tel" id="clientPhone" name="clientPhone" placeholder="+7 (999) 123-45-67" autocomplete="tel" inputmode="tel" enterkeyhint="next" required>
                 <p class="field-error" id="phoneError" hidden></p>
               </div>
 
               <div class="field">
-                <label for="clientComment">Комментарий или желаемая дата (необязательно)</label>
-                <input type="text" id="clientComment" name="clientComment" placeholder="Например, суббота после 12:00">
+                <label for="clientComment">Желаемая дата или комментарий</label>
+                <input type="text" id="clientComment" name="clientComment" placeholder="Например, суббота после 12:00" enterkeyhint="send">
               </div>
 
               <div class="consent-row">
@@ -146,7 +221,7 @@
                 Передать расчёт в Telegram
               </button>
               <p class="form-footnote">
-                Расчёт формируется прямо в браузере и открывается в вашем Telegram для отправки.
+                Расчёт формируется локально в браузере и открывается в вашем Telegram с готовым текстом.
               </p>
             </form>
 
@@ -158,29 +233,53 @@
                 <h4>Расчёт готов к отправке</h4>
               </div>
               <p class="order-result__desc">
-                Нажмите кнопку ниже, чтобы открыть Telegram с уже заполненной заявкой, или скопируйте текст.
+                Нажмите кнопку ниже, чтобы открыть Telegram с заполненной заявкой, или скопируйте текст.
               </p>
               <pre class="order-preview" id="orderPreview"></pre>
               <div class="order-result__actions">
                 <a class="btn btn-primary btn-full" id="telegramSendLink" href="#" target="_blank" rel="noopener">
-                  Открыть в Telegram и отправить
+                  Открыть в Telegram
                 </a>
                 <button type="button" class="btn btn-ghost btn-full" id="copyOrderBtn">Скопировать текст заявки</button>
               </div>
-              <p class="copy-status" id="copyStatus" hidden>Текст заявки скопирован в буфер обмена.</p>
             </div>
           </aside>
         </div>
       </div>
     </section>
 
-    <section class="section section-alt">
+    <section class="section" id="cases">
       <div class="wrap">
         <div class="section-head">
-          <h2>Как проходит запись</h2>
-          <p class="section-note">Три понятных шага от расчёта до результата.</p>
+          <h2 id="casesTitle">Примеры работ</h2>
+          <p class="section-note" id="casesSubtitle">Ориентиры по времени и бюджету — нажмите на любой кейс, чтобы загрузить такой же комплекс в калькулятор.</p>
+        </div>
+
+        <div class="cases-grid" id="casesGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="process">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="stepsTitle">Как проходит работа</h2>
+          <p class="section-note" id="stepsSubtitle">Три понятных шага от онлайн-расчёта до выдачи автомобиля.</p>
         </div>
         <ol class="steps-grid" id="stepsList"></ol>
+
+        <div class="standards-block">
+          <h3 class="standards-title" id="standardsTitle">Материалы и стандарты бокса</h3>
+          <ul class="standards-grid" id="standardsList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap faq-wrap">
+        <div class="section-head">
+          <h2 id="faqTitle">Частые вопросы</h2>
+        </div>
+        <div class="faq-list" id="faqList"></div>
       </div>
     </section>
   </main>
@@ -192,7 +291,7 @@
         <span class="footer-sep">·</span>
         <span id="footerLocation">Москва, Хамовники</span>
         <span class="footer-sep">·</span>
-        <span id="footerPhone">+7 (900) 000-00-00</span>
+        <a class="footer-phone" id="footerPhone" href="tel:+79000000000">+7 (900) 000-00-00</a>
       </div>
       <div class="footer-links">
         <a href="./privacy.html">Политика конфиденциальности (152-ФЗ)</a>
@@ -202,7 +301,7 @@
 
   <div class="mobile-dock" id="mobileDock">
     <div class="mobile-dock__info">
-      <span class="mobile-dock__label">Итого</span>
+      <span class="mobile-dock__label" id="mobileDockCount">0 услуг</span>
       <strong class="mobile-dock__price" id="mobileTotalPrice">0 ₽</strong>
     </div>
     <a class="btn btn-primary btn-sm" href="#booking">К заявке</a>
