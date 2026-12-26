@@ -2,14 +2,22 @@
 <html lang="ru" data-type="service">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="page-type" content="service">
   <meta name="site-kind" content="other">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Даниил · PWA">
   <title>Даниил — Веб-приложения (PWA) и Telegram-боты для бизнеса под ключ</title>
   <meta name="description" content="Быстрые сайты с интерактивным калькулятором и боты заявок в Telegram за 2–4 дня. Без абонентской платы конструкторам, официально через ИП (УСН) и с учётом 152-ФЗ.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -30,6 +38,7 @@
         <a href="#demos">Живые демо</a>
         <a href="#pricing">Тарифы</a>
         <a href="#process">Этапы</a>
+        <button type="button" class="btn btn-outline btn-sm header-install-btn" id="installBtn">На экран</button>
         <a class="btn btn-primary btn-sm" href="#contact">Обсудить задачу</a>
       </nav>
     </div>
@@ -47,6 +56,17 @@
             <div class="hero-actions">
               <a class="btn btn-primary" href="#demos">Открыть живые демо</a>
               <a class="btn btn-outline" href="#contact">Заказать прототип</a>
+            </div>
+            <div class="hero-install-row" id="heroInstallRow">
+              <button type="button" class="install-chip" id="heroInstallBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v12"/>
+                  <path d="m7 10 5 5 5-5"/>
+                  <path d="M5 20h14"/>
+                </svg>
+                <span>Установить сайт как приложение</span>
+              </button>
+              <p class="ios-hint" id="iosInstallHint">Без App Store и Google Play — откроется с главного экрана.</p>
             </div>
           </div>
 
@@ -310,6 +330,28 @@
       <a href="./privacy.html">Политика конфиденциальности (152-ФЗ)</a>
     </div>
   </footer>
+
+  <div class="install-sheet-backdrop" id="installSheet" hidden>
+    <div class="install-sheet" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle">
+      <div class="install-sheet__grab" aria-hidden="true"></div>
+      <div class="install-sheet__head">
+        <div class="install-sheet__brand">
+          <img src="./icon-192.png" alt="" width="40" height="40">
+          <div>
+            <h2 id="installSheetTitle">Установить на телефон</h2>
+            <p id="installSheetDesc">Откроется без рамок браузера прямо с главного экрана.</p>
+          </div>
+        </div>
+        <button type="button" class="install-sheet__close" id="installSheetClose" aria-label="Закрыть инструкцию">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <ol class="install-sheet__steps" id="installSheetSteps"></ol>
+      <button type="button" class="btn btn-outline btn-full" id="installSheetDoneBtn">Понятно</button>
+    </div>
+  </div>
 
   <script src="./script.js"></script>
 </body>

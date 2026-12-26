@@ -28,6 +28,7 @@ html {
   overflow-x: clip;
   scrollbar-color: var(--border-strong) transparent;
   -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
 }
 
 body {
@@ -38,6 +39,11 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  overscroll-behavior-y: none;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 ::selection {
@@ -87,6 +93,7 @@ a {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 .header-inner {
@@ -230,6 +237,231 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+.hero-install-row {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.install-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition:
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.install-chip svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.install-chip:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .install-chip:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+}
+
+.ios-hint {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* PWA install modal / bottom sheet */
+.install-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(17, 19, 21, 0.52);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  overscroll-behavior: contain;
+  animation: sheetFadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.install-sheet {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px 20px 16px 16px;
+  padding: 10px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 28px 70px -20px rgba(17, 19, 21, 0.35);
+  animation: sheetSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.install-sheet__grab {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  margin: 0 auto 14px;
+}
+
+.install-sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.install-sheet__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.install-sheet__brand img {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.install-sheet__brand h2 {
+  margin: 0 0 2px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.install-sheet__brand p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.install-sheet__close {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+}
+
+.install-sheet__close:active {
+  transform: scale(0.95);
+}
+
+.install-sheet__steps {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.install-sheet__steps li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.install-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.install-step-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  font-weight: 700;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.install-step-inline svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .install-sheet-backdrop {
+    align-items: center;
+  }
+  .install-sheet {
+    border-radius: 20px;
+    padding: 22px;
+  }
+  .install-sheet__grab {
+    display: none;
+  }
+}
+
+@keyframes sheetFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sheetSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Framed product showcase (single elevation: shadow, strict edge clip) */
@@ -868,6 +1100,12 @@ a {
   }
 
   .nav a:not(.btn) {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .header-install-btn {
     display: none;
   }
 }

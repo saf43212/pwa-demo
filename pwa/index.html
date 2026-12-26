@@ -6,6 +6,10 @@
   <meta name="page-type" content="service">
   <meta name="site-kind" content="other">
   <meta name="theme-color" content="#08090c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Расчёт и запись">
   <title>Apex Detailing — Студийный детейлинг и онлайн-расчёт</title>
   <meta name="description" content="Студийный детейлинг кузова и салона: полировка, керамика, бронеплёнка и химчистка. Интерактивный расчёт цены и запись в Telegram.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -70,7 +75,17 @@
               <a class="btn btn-primary" href="#calculator" id="heroCtaBtn">Рассчитать комплекс</a>
               <a class="btn btn-ghost" href="#results" id="heroSecondaryBtn">До и после</a>
             </div>
-            <p class="ios-hint" id="iosInstallHint"></p>
+            <div class="hero-install-row" id="heroInstallRow">
+              <button type="button" class="install-chip" id="heroInstallBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v12"/>
+                  <path d="m7 10 5 5 5-5"/>
+                  <path d="M5 20h14"/>
+                </svg>
+                <span>Установить как приложение</span>
+              </button>
+              <p class="ios-hint" id="iosInstallHint">Без App Store и Google Play — откроется с главного экрана.</p>
+            </div>
           </div>
 
           <div class="hero-split-media" id="heroSplitMedia" hidden>
@@ -306,6 +321,28 @@
       <strong class="mobile-dock__price" id="mobileTotalPrice">0 ₽</strong>
     </div>
     <a class="btn btn-primary btn-sm" href="#booking">К заявке</a>
+  </div>
+
+  <div class="install-sheet-backdrop" id="installSheet" hidden>
+    <div class="install-sheet" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle">
+      <div class="install-sheet__grab" aria-hidden="true"></div>
+      <div class="install-sheet__head">
+        <div class="install-sheet__brand">
+          <img src="./icon-192.png" alt="" width="40" height="40">
+          <div>
+            <h2 id="installSheetTitle">Установить на телефон</h2>
+            <p id="installSheetDesc">Откроется без рамок браузера прямо с главного экрана.</p>
+          </div>
+        </div>
+        <button type="button" class="install-sheet__close" id="installSheetClose" aria-label="Закрыть инструкцию">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <ol class="install-sheet__steps" id="installSheetSteps"></ol>
+      <button type="button" class="btn btn-ghost btn-full" id="installSheetDoneBtn">Понятно</button>
+    </div>
   </div>
 
   <script src="./client-config.js"></script>
